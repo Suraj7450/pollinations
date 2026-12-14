@@ -62,8 +62,10 @@ export async function lookup({ ecosystem, name, version }) {
             dependencies: info.requires_dist,
             yanked: info.yanked,
             yankedReason: info.yanked_reason,
-            registryUrl:
-                info.package_url ?? `https://pypi.org/project/${encoded}/`,
+            registryUrl: version
+                ? (info.release_url ??
+                  `https://pypi.org/project/${encoded}/${encodeURIComponent(info.version)}/`)
+                : (info.package_url ?? `https://pypi.org/project/${encoded}/`),
         };
     }
     if (ecosystem === "rubygems") {
