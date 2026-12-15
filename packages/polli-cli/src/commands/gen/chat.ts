@@ -239,7 +239,7 @@ export function createChatCommand() {
                         messages.push({ role: "system", content: opts.system });
                     }
                     totalTokens = 0;
-                    if (!isHuman) {
+                    if (!isJson) {
                         process.stderr.write(
                             chalk.dim("Conversation cleared.\n\n"),
                         );
