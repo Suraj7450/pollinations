@@ -123,9 +123,16 @@ export function createChatCommand() {
                     if (isJson) {
                         const data = (await res.json()) as ChatResponse;
                         throwIfFailed(data);
-                        const message = data.choices[0]?.message;
+                        const message = data.choices?.[0]?.message;
+                        if (
+                            !message ||
+                            (typeof message.content !== "string" &&
+                                typeof message.refusal !== "string")
+                        ) {
+                            throw new Error("Malformed completion response");
+                        }
                         const content =
-                            message?.content || message?.refusal || "";
+                            message.content || message.refusal || "";
                         messages.push({ role: "assistant", content });
                         if (data.usage) totalTokens += data.usage.total_tokens;
                         // One compact object per turn: the REPL is a stream, so
@@ -232,7 +239,7 @@ export function createChatCommand() {
                         messages.push({ role: "system", content: opts.system });
                     }
                     totalTokens = 0;
-                    if (!isJson) {
+                    if (!isHuman) {
                         process.stderr.write(
                             chalk.dim("Conversation cleared.\n\n"),
                         );

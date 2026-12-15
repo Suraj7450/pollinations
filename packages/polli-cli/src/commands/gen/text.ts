@@ -218,8 +218,15 @@ export function createTextCommand() {
 
                 const data = (await res.json()) as ChatResponse;
                 throwIfFailed(data);
-                const message = data.choices[0]?.message;
-                const content = message?.content || message?.refusal || "";
+                const message = data.choices?.[0]?.message;
+                if (
+                    !message ||
+                    (typeof message.content !== "string" &&
+                        typeof message.refusal !== "string")
+                ) {
+                    throw new Error("Malformed completion response");
+                }
+                const content = message.content || message.refusal || "";
                 warnIfTruncated(data.choices[0]?.finish_reason);
 
                 if (opts.output !== undefined) {
