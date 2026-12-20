@@ -35,10 +35,13 @@ export function createTranscribeCommand() {
                     body: formData,
                 });
 
-                const data = (await res.json()) as { text: string };
+                const data = (await res.json()) as { text?: unknown };
+                if (typeof data?.text !== "string") {
+                    throw new Error("Malformed transcription");
+                }
 
                 if (getOutputMode() === "json") {
-                    printResult(data);
+                    printResult({ text: data.text });
                 } else {
                     process.stdout.write(`${data.text}\n`);
                 }
